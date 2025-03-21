@@ -1,1 +1,7 @@
-Welcome to the Challenge-2 wiki!
+# Resumen General del Proyecto
+
+# Motivación
+
+# Justificación
+
+# Estructura de la Documentación
