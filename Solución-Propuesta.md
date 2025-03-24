@@ -10,6 +10,10 @@ Desde el punto de vista económico, se utilizaron únicamente los elementos prop
 
 Durante el desarrollo del sistema, se presentaron dificultades relacionadas con el entorno de pruebas en el laboratorio y el tiempo disponible para completar el proyecto tanto dentro como fuera del aula. Además, se identificaron restricciones asociadas a la programación del microcontrolador y la configuración de la interfaz web para asegurar su funcionamiento adecuado en la red WLAN local.
 
+# Diagrama de bloques y arquitectura
+![image](https://github.com/user-attachments/assets/206cf41d-fa5b-4824-820f-75fe74178c20)
+
+
 # Desarrollo de Teorico Modular
 ## Criterios de diseño establecido
 ## Diagramas UML
