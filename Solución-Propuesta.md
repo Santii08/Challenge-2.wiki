@@ -46,8 +46,7 @@ Durante el desarrollo del sistema, se presentaron dificultades relacionadas con 
 
 ## Diagramas UML
 
-![image](https://github.com/user-attachments/assets/5cdfb134-aee0-4c3e-b977-95e09e289802)
+![image](https://github.com/user-attachments/assets/d6430842-26b1-4292-89b2-ca1125548ce6)
 
-## Esquematicos de Hardware diseñados
 ## Estandares de diseño de ingenieria aplicada
 
