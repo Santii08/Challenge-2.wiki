@@ -13,6 +13,7 @@ Durante el desarrollo del sistema, se presentaron dificultades relacionadas con 
 # Diagrama de bloques y arquitectura
 ![image](https://github.com/user-attachments/assets/206cf41d-fa5b-4824-820f-75fe74178c20)
 
+![image](https://github.com/user-attachments/assets/15910348-0101-47fa-88f7-471508874993)
 
 # Desarrollo de Teorico Modular
 ## Criterios de diseño establecido
