@@ -17,6 +17,33 @@ Durante el desarrollo del sistema, se presentaron dificultades relacionadas con 
 
 # Desarrollo de Teorico Modular
 ## Criterios de diseño establecido
+
+1. Modularidad y Organización del Sistema:
+> * Percepción (sensores que captan variables de entorno)
+> * Computación (procesamiento de datos en el ESP32)
+> * Comunicación (Wifi y servidor web)
+> * Actuación (respuesta del sistema a las condiciones detectadas)
+
+2. Selección de sensores y actuadores apropiados
+> *  DS18B20: Para temperatura, porque es preciso y usa comunicación digital.
+> *  MQ-2: Para detección de gases, considerando su sensibilidad a gases inflamables.
+> *  KY-026: Para detección de flama, dado que responde bien a luz infrarroja de alta intensidad.
+
+3.  Uso Eficiente de Pines y Comunicación
+> * Se asignaron pines adecuados a cada componente considerando la arquitectura del ESP32.
+> * Se usa I2C para la pantalla LCD, minimizando el uso de pines digitales.
+> * Se usaron pines analógicos para sensores que requieren medición de voltaje variable.
+
+4. Interfaz de Usuario y Comunicación
+> * Se usa una pantalla LCD para mostrar datos en tiempo real.
+> * Se integra WiFi para transmisión de datos (según lo que se observa en el código).
+> * Se activan actuadores (buzzer, LED RGB) para alertas visuales y sonoras.
+
+5. Respuesta Rápida y Seguridad del Sistema
+> * Los sensores deben leer valores en tiempo real para respuestas inmediatas
+> * Se establecen umbrales de alerta para activar actuadores en situaciones peligrosas.
+> * Se minimiza el consumo de energía cuando no es necesario activar componentes.
+
 ## Diagramas UML
 ## Esquematicos de Hardware diseñados
 ## Estandares de diseño de ingenieria aplicada
