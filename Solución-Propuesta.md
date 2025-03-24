@@ -45,6 +45,9 @@ Durante el desarrollo del sistema, se presentaron dificultades relacionadas con 
 > * Se minimiza el consumo de energía cuando no es necesario activar componentes.
 
 ## Diagramas UML
+
+![image](https://github.com/user-attachments/assets/5cdfb134-aee0-4c3e-b977-95e09e289802)
+
 ## Esquematicos de Hardware diseñados
 ## Estandares de diseño de ingenieria aplicada
 
