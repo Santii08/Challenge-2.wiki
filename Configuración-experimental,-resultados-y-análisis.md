@@ -24,6 +24,9 @@
 > * Conexión de actuadores al microcontrolador.
 > * Verificación de la alimentación y conexión a tierra.
 
+![Imagen de WhatsApp 2025-03-24 a las 19 23 53_c1563aff](https://github.com/user-attachments/assets/2ca7e2be-79fe-4019-bc54-6156e0afa5fa)
+
+
 * **Programación y Carga del Código**
 > * Implementación de hilos de ejecución para lectura de sensores y activación de actuadores.
 > * Configuración de umbrales de activación según valores predefinidos.
