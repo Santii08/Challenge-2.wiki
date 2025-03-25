@@ -1,6 +1,6 @@
 # Solución Propuesta:
 
-Nuestra solución consiste en el desarrollo de un sistema IoT basado en un microcontrolador que monitorea en tiempo real las condiciones ambientales de los cerros orientales de Bogotá para detectar incendios de manera temprana. Utilizamos sensores de temperatura, gas, humedad y detección de llama para recolectar datos y procesarlos en un algoritmo de decisión. Si se detecta un aumento significativo de temperatura, presencia de humo o gases peligrosos, el sistema activa alarmas visuales y sonoras en el lugar del incidente, notificando a las autoridades locales sin depender de redes de comunicación externas. Además, se implementa un “tablero de control” accesible desde dispositivos conectados a la WLAN local proporcionada por la alcaldía, permitiendo a las autoridades monitorear el sistema en tiempo real y recibir alertas de manera remota. Este enfoque integrado facilita una respuesta rápida y eficiente para minimizar los daños ambientales y proteger a las comunidades cercanas.
+Nuestra solución consiste en el desarrollo de un sistema IoT basado en un microcontrolador que monitorea en tiempo real las condiciones ambientales de los cerros orientales de Bogotá para detectar incendios de manera temprana. Utilizamos sensores de temperatura, gas y detección de llama para recolectar datos y procesarlos en un algoritmo de decisión. Si se detecta un aumento significativo de temperatura y presencia de humo o gases peligrosos, el sistema activa alarmas visuales y sonoras en el lugar del incidente, notificando a las autoridades locales sin depender de redes de comunicación externas. Además, se implementa un “tablero de control” accesible desde dispositivos conectados a la WLAN local proporcionada por la alcaldía, permitiendo a las autoridades monitorear el sistema en tiempo real y recibir alertas de manera remota. Este enfoque integrado facilita una respuesta rápida y eficiente para minimizar los daños ambientales y proteger a las comunidades cercanas.
 
 # Restricciones de diseño identificadas:
 
@@ -48,7 +48,7 @@ Durante el desarrollo del sistema, se presentaron dificultades relacionadas con 
 
 ![image](https://github.com/user-attachments/assets/d6430842-26b1-4292-89b2-ca1125548ce6)
 
-## Estandares de diseño de ingenieria aplicada
+## Estándares de diseño de ingeniería aplicada
 
 * Estándares de Sensores y Electrónica:
 > * IEEE 1451: Interfaces de sensores inteligentes para interoperabilidad y precisión.
