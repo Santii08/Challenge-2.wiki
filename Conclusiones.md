@@ -8,18 +8,16 @@ El uso de un enfoque modular y escalable abre la posibilidad de futuras mejoras,
 # Retos presentados durante el desarrollo del proyecto
 
 * **Calibración de sensores:** Fue necesario realizar ajustes para minimizar mediciones inexactas, especialmente en el sensor MQ-2.
-* 
-
-# Trabajo futuro
-* **Integración con servicios en la nube:** Permitir el almacenamiento de datos para análisis histórico y predicción de incendios.
-* **Optimización del consumo energético:** Implementar estrategias como el uso de baterías recargables o paneles solares.
-* **Mejora de la interfaz web:** Diseñar un sistema más intuitivo y visualmente atractivo para facilitar la interpretación de datos en tiempo real.
-
 * **Funcionamiento correcto de la LCD**
 
 * **Comunicación con el servidor**:  la comunicación con el servidor web a veces no servía y se debía a que no se daba respuesta de status 200 a la petición realizada
 
 * **Gestión de Interrupciones**: Antes de usar hilos, intentamos utilizar ISR, pero no tuvimos buenos resultados con esta técnica
+
+# Trabajo a futuro
+* **Integración con servicios en la nube:** Permitir el almacenamiento de datos para análisis histórico y predicción de incendios.
+* **Optimización del consumo energético:** Implementar estrategias como el uso de baterías recargables o paneles solares.
+* **Mejora de la interfaz web:** Diseñar un sistema más intuitivo y visualmente atractivo para facilitar la interpretación de datos en tiempo real.
 
 # Referencias
 
