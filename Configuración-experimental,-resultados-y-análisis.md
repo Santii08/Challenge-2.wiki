@@ -1,6 +1,6 @@
 # Configuración experimental
 
-1. Componentes y Materiales Utilizados
+## 1. Componentes y Materiales Utilizados
 * **HARDWARE**
 
 > * **Sensores**:
@@ -18,7 +18,7 @@
 > > * PlantUML para documentación.
 > > * Servidor web para la visualización de datos.
 
-2. Procedimiento Experimental
+## 2. Procedimiento Experimental
 * **Conexión del Hardware**
 > * Cableado de sensores a los pines correspondientes del Arduino.
 > * Conexión de actuadores al microcontrolador.
