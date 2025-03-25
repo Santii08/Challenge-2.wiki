@@ -35,4 +35,14 @@
 > * **Comunicación entre Módulos**: Verificar que los datos sean enviados correctamente al LCD y que los hilos no interfieran entre sí.}
 > * **Medición de Tiempos de Respuesta**: Determinar la latencia entre la lectura del sensor y la activación del actuador.
 
+* **Variables de Control y Medición**
+> * **Variables medidas**:
+> > * Concentración de gas (ppm).
+> > * Temperatura (°C).
+> > * Presencia de flama (0 o 1).
+> * **Acciones Esperadas**:
+> > * LED RGB cambia de color según nivel de riesgo.
+> > * Buzzer activa alarma si se superan umbrales.
+> > * LCD muestra datos en tiempo real.
+
 # Análisis
