@@ -91,3 +91,6 @@ De esta forma, el ESP32 es capaz de realizar múltiples tareas concurrentemente 
 
 El uso de hilos permite que el sistema esté constantemente monitoreando los sensores y actualizando el estado sin bloquear la interacción con el usuario a través de la web. Además, permite manejar varias tareas al mismo tiempo, como la actualización de sensores y la gestión de la interfaz web, sin interferencias.
 
+# Actas de reunión
+En [este vínculo](https://docs.google.com/document/d/1LVrCEYAlGC_LE0Rk4YpxJPvA3-pVGGZLuVrIR0NLYJo/edit?usp=sharing) puede encontrar las actas de reunión documentadas
+
