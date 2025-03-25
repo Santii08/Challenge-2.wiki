@@ -32,7 +32,7 @@
 * **Pruebas y Validación**
 > * **Lectura de Sensore**s: Exponer los sensores a diferentes condiciones y comprobar los valores obtenidos.
 > * **Activación de Actuadores**: Evaluar el encendido de los LEDs y el buzzer según los umbrales establecidos.
-> * **Comunicación entre Módulos**:Verificar que los datos sean enviados correctamente al LCD y que los hilos no interfieran entre sí.}
-> * **Medición de Tiempos de Respuesta**:Determinar la latencia entre la lectura del sensor y la activación del actuador.
+> * **Comunicación entre Módulos**: Verificar que los datos sean enviados correctamente al LCD y que los hilos no interfieran entre sí.}
+> * **Medición de Tiempos de Respuesta**: Determinar la latencia entre la lectura del sensor y la activación del actuador.
 
 # Análisis
