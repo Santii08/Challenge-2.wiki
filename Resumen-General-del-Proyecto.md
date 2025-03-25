@@ -15,5 +15,3 @@ El desarrollo del sistema IoT se justifica principalmente por:
 * **Reducción del tiempo de respuesta:** La detección rápida de incendios ayuda a evitar su propagación descontrolada y mitiga el impacto ambiental.
 * **Protección ambiental y social:** Al minimizar los daños generados por incendios, se contribuye a la preservación de ecosistemas y la seguridad de las personas cercanas.
 * **Escalabilidad y accesibilidad:** La solución es adaptable a otros contextos con características similares, permitiendo su implementación en áreas rurales o urbanas de alta vulnerabilidad.
-
-# Estructura de la Documentación
