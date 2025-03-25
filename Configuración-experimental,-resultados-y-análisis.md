@@ -46,3 +46,22 @@
 > > * LCD muestra datos en tiempo real.
 
 # Análisis
+* **Comparación de Valores Esperados vs. Medidos**:
+> * Se registraron valores de temperatura, concentración de gas y detección de llama en diferentes condiciones ambientales.
+> * Se compararon los datos obtenidos con valores de referencia para determinar la precisión de los sensores.
+> * Se analizaron posibles desviaciones en las mediciones y se aplicaron calibraciones necesarias.
+
+* **Ajuste de Umbrales de Seguridad**:
+> * Se probaron diferentes umbrales para la activación del buzzer y LEDs
+> * Se ajustaron valores límite para reducir falsas alarmas y mejorar la detección efectiva de incendios.
+> * Se implementó una lógica de histéresis para evitar activaciones erráticas.
+
+* **Optimización del Código y Rendimiento**:
+> * Se reorganizó la ejecución de los hilos para minimizar el impacto en el rendimiento del ESP32.
+> * Se mejoró la gestión de interrupciones para evitar bloqueos en la lectura de sensores.
+> * Se optimizó la actualización del servidor web embebido para mejorar la velocidad de respuesta.
+
+* **Evaluación del Consumo Energético**:
+> * Se midió el consumo eléctrico del sistema en diferentes estados de operación.
+> * Se implementaron estrategias para reducir el consumo en espera, como apagar LEDs cuando no haya alertas activas.
+> * Se evaluó la posibilidad de operar con una fuente de energía alternativa, como baterías recargables.
