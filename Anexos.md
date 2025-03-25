@@ -1,307 +1,92 @@
 # Codigo:
-`
-#include <WiFi.h>
-#include <Wire.h>
-#include <LiquidCrystal_I2C.h>
-#include <OneWire.h>
-#include <DallasTemperature.h>
 
-// Definición de pines
-#define ONE_WIRE_BUS 13      // Sensor de temperatura DS18B20
-#define BUZZER_PIN 12        // Buzzer (lógica inversa: LOW activa)
-#define FLAME_SENSOR_PIN 32  // Sensor de llama (se asume que LOW indica llama)
-#define GAS_SENSOR_PIN 34    // Sensor de gas MQ-2
-#define RGB_RED_PIN 33       // LED RGB – componente rojo
-#define RGB_GREEN_PIN 25     // LED RGB – componente verde
-#define RGB_BLUE_PIN 26      // LED RGB – componente azul
+### Explicación detallada del código:
 
-// Configuración de la LCD (dirección 0x27, 16 columnas, 2 filas)
-LiquidCrystal_I2C lcd(0x27, 16, 2);
+Este código es para un sistema de monitoreo que utiliza el ESP32 y varios sensores para detectar condiciones anormales, como temperatura alta, gases tóxicos o la presencia de llama. Los resultados se muestran en una pantalla LCD, se manejan mediante una interfaz web y se activan alertas (buzzer, LED RGB) cuando se detectan condiciones peligrosas. Aquí te dejo un desglose detallado de las partes más relevantes del código.
 
-// Configuración de sensores
-OneWire oneWire(ONE_WIRE_BUS);
-DallasTemperature sensors(&oneWire);
+### Estructura y Funcionalidad del Código:
 
-// Datos WiFi y servidor
-const char* ssid = "juanpa";
-const char* password = "Juan1234";
-WiFiServer server(80);
+1. *Sensores y Pines*:
+   - Se utilizan varios sensores conectados al ESP32:
+     - *Sensor de temperatura DS18B20* para medir la temperatura.
+     - *Sensor de gas MQ-2* para medir los niveles de gases tóxicos.
+     - *Sensor de llama* para detectar la presencia de fuego.
+   - Los pines en el ESP32 están definidos en las primeras líneas del código para poder acceder a los diferentes sensores y dispositivos conectados.
 
-// Variables de sensores y estado
-float tempC = 0.0;
-int gasValue = 0, flameValue = 0;
-bool alertaMedia = false, alertaMediaAlta = false, incendio = false;
-String razonAlerta = "Normal";
-bool flameDetected = false;  // true si se detecta llama
+2. *LCD (Pantalla)*:
+   - Se configura un *LiquidCrystal_I2C* que se utiliza para mostrar la temperatura, el nivel de gas y el estado de la llama. Se visualiza la alerta del sistema en tiempo real.
 
-// Valores iniciales (tomados al inicio)
-float tempInicial = 0.0;
-int gasInicial = 0;
+3. *RGB LED*:
+   - Un LED RGB se usa para indicar diferentes estados del sistema. Dependiendo del tipo de alerta, el color del LED cambiará (rojo para incendio, naranja para alerta alta, etc.).
 
-// Control de dispositivos (se pueden apagar/encender vía web)
-bool lcdOn = true, buzzerGlobalOn = true, rgbOn = true;
+4. *Buzzer*:
+   - El buzzer emite un sonido continuo o intermitente para alertar sobre el estado del sistema (fuego, gas alto, etc.).
 
-// Registro de los últimos 10 datos
-#define MAX_REGISTROS 10
-String registros[MAX_REGISTROS];
-int registroIndex = 0;
+5. *Servidor Web*:
+   - Se crea un servidor web en el ESP32 que permite interactuar con el sistema mediante una interfaz web. A través de la web, se pueden encender o apagar el LCD, el buzzer y el RGB LED. También se pueden ver los registros de los últimos valores leídos de los sensores.
 
-// Variables para patrón del buzzer
-unsigned long lastBuzzerToggle = 0;
-bool buzzerOnState = false;
+6. *Variables de Estado*:
+   - Se definen variables para controlar las alertas (alertaMedia, alertaMediaAlta, incendio), el estado de los dispositivos (LCD, buzzer, RGB) y los registros de los sensores.
+   
+### *Uso de los Hilos (FreeRTOS)*:
 
-void actualizarEstado() {
-  sensors.requestTemperatures();
-  tempC = sensors.getTempCByIndex(0);
-  gasValue = analogRead(GAS_SENSOR_PIN);
-  flameValue = digitalRead(FLAME_SENSOR_PIN);
-  flameDetected = (flameValue == LOW);  // LOW indica que hay llama
+En este código se hace uso de *FreeRTOS*, un sistema operativo en tiempo real que permite la ejecución concurrente de tareas (hilos) en el microcontrolador. ESP32 utiliza FreeRTOS para gestionar múltiples tareas o hilos de ejecución simultáneamente. A continuación, explico cómo se utiliza:
 
-  // Reiniciar condiciones
-  razonAlerta = "Normal";
-  alertaMedia = alertaMediaAlta = incendio = false;
+1. *Creación de Tareas (Hilos)*:
+   En la función setup(), se crea un hilo utilizando la función xTaskCreate. Este hilo ejecutará la función sensorTask, la cual se encargará de actualizar constantemente el estado de los sensores, el LCD, el RGB LED y el buzzer:
 
-  // Evaluar condiciones de alerta (basado en incremento respecto a los valores iniciales)
-  if (tempC >= tempInicial + 5 || gasValue >= gasInicial + 100 || flameDetected) {
-    alertaMediaAlta = true;
-    razonAlerta = "Alerta alta: ";
-    if (tempC >= tempInicial + 5) { razonAlerta += "Temp alta "; }
-    if (gasValue >= gasInicial + 100) { razonAlerta += "Gas alto "; }
-    if (flameDetected) { razonAlerta += "Llama detectada"; }
-    // Si se superan umbrales mayores, se considera incendio
-    if (tempC >= tempInicial + 7 || gasValue >= gasInicial + 150) {
-      incendio = true;
-      razonAlerta = "INCENDIO DETECTADO";
-    }
-  } else if (tempC >= tempInicial + 3 || gasValue >= gasInicial + 50) {
-    alertaMedia = true;
-    razonAlerta = "Alerta media: ";
-    if (tempC >= tempInicial + 3) { razonAlerta += "Temp moderada "; }
-    if (gasValue >= gasInicial + 50) { razonAlerta += "Gas moderado"; }
-  }
-}
+   cpp
+   xTaskCreate(sensorTask, "SensorTask", 4096, NULL, 1, NULL);
+   
 
-void actualizarLCD() {
-  if (lcdOn) {
-    lcd.clear();
-    lcd.setCursor(0, 0);
-    lcd.print("Temp: ");
-    lcd.print(tempC);
-    lcd.print("C");
-    lcd.setCursor(0, 1);
-    lcd.print("Gas: ");
-    lcd.print(gasValue);
-    lcd.setCursor(10, 1);
-    lcd.print(flameDetected ? "LLA" : "OK");  // LLA indica llama detectada
-  } else {
-    lcd.clear();
-  }
-}
+   - **Parámetros de xTaskCreate**:
+     - "SensorTask": Nombre de la tarea (hilo).
+     - 4096: Tamaño de la pila (en bytes) que se asignará a esta tarea.
+     - NULL: Parámetro de entrada para la tarea (no se utiliza en este caso).
+     - 1: Prioridad de la tarea (cuanto mayor sea el número, mayor será la prioridad).
+     - NULL: Un manejador de la tarea, que no se necesita en este caso.
 
-void actualizarRGB() {
-  // Se invierten los colores: nuevo = 255 - original
-  if (rgbOn) {
-    if (incendio) {
-      // Normal: (255,0,0) -> invertido: (0,255,255)
-      analogWrite(RGB_RED_PIN, 255 - 255);  // 0
-      analogWrite(RGB_GREEN_PIN, 255 - 0);  // 255
-      analogWrite(RGB_BLUE_PIN, 255 - 0);   // 255
-    } else if (alertaMediaAlta) {
-      // Normal: (255,165,0) -> invertido: (0,90,255)
-      analogWrite(RGB_RED_PIN, 255 - 255);    // 0
-      analogWrite(RGB_GREEN_PIN, 255 - 165);  // 90
-      analogWrite(RGB_BLUE_PIN, 255 - 0);     // 255
-    } else if (alertaMedia) {
-      // Normal: (255,255,0) -> invertido: (0,0,255)
-      analogWrite(RGB_RED_PIN, 255 - 255);    // 0
-      analogWrite(RGB_GREEN_PIN, 255 - 255);  // 0
-      analogWrite(RGB_BLUE_PIN, 255 - 0);     // 255
-    } else {
-      // Normal: (0,255,0) -> invertido: (255,0,255)
-      analogWrite(RGB_RED_PIN, 255 - 0);      // 255
-      analogWrite(RGB_GREEN_PIN, 255 - 255);  // 0
-      analogWrite(RGB_BLUE_PIN, 255 - 0);     // 255
-    }
-  } else {
-    // Si se apaga el RGB, establecemos el color blanco (255, 255, 255)
-    analogWrite(RGB_RED_PIN, 0);    // Blanco: Rojo al máximo
-    analogWrite(RGB_GREEN_PIN, 0);  // Blanco: Verde al máximo
-    analogWrite(RGB_BLUE_PIN, 0);   // Blanco: Azul al máximo
-  }
-}
+   El hilo sensorTask se ejecutará en paralelo con el hilo principal (loop()) y actualizará el estado de los sensores y actuará en consecuencia.
 
-void actualizarBuzzer() {
-  // Patrones de sonido: si hay incendio, buzzer continuo; alerta alta: pitido cada 2s; alerta media: cada 4s.
-  unsigned long currentMillis = millis();
+2. **Función sensorTask()**:
+   Este hilo se ejecuta continuamente y se encarga de:
+   - Leer los valores de los sensores (temperatura, gas y llama).
+   - Evaluar las condiciones de alerta basadas en los valores de los sensores.
+   - Actualizar el LCD, el RGB LED y el buzzer en función del estado del sistema.
+   - Almacenar los registros de los datos y enviarlos a la interfaz web.
 
-  if (!buzzerGlobalOn || !(incendio || alertaMediaAlta || alertaMedia)) {
-    digitalWrite(BUZZER_PIN, HIGH);  // Apagado (lógica inversa)
-    return;
-  }
+   El hilo usa la función vTaskDelay(pdMS_TO_TICKS(1000)); para pausarse durante 1 segundo entre cada ciclo de ejecución, lo que permite una ejecución repetitiva cada segundo.
 
-  if (incendio) {
-    // Beep continuo
-    digitalWrite(BUZZER_PIN, LOW);
-  } else {
-    unsigned long period = (alertaMediaAlta) ? 2000UL : 4000UL;  // 2s o 4s
-    unsigned long beepDuration = 500UL;                          // 500 ms de pitido
-    // Si se pasó el periodo, reiniciamos el contador
-    if (currentMillis - lastBuzzerToggle >= period) {
-      lastBuzzerToggle = currentMillis;
-      buzzerOnState = true;
-    }
-    // Durante beepDuration, buzzer activo, luego apagado
-    if (buzzerOnState && (currentMillis - lastBuzzerToggle < beepDuration)) {
-      digitalWrite(BUZZER_PIN, LOW);
-    } else {
-      digitalWrite(BUZZER_PIN, HIGH);
-    }
-  }
-}
+3. **Hilo Principal (loop()):
+   El hilo principal (loop()) se encarga de manejar el servidor web. El código en loop() no se bloquea por completo, ya que el servidor web funciona de forma asíncrona. A través de este servidor web, se pueden recibir solicitudes para encender o apagar el LCD, el buzzer y el RGB LED. Además, se sirven los datos actuales y los últimos registros de los sensores a la interfaz web.
 
-void almacenarRegistro() {
-  String reg = "Temp: " + String(tempC) + "C, Gas: " + String(gasValue) + ", Llama: " + (flameDetected ? "SI" : "NO") + ", Estado: " + razonAlerta;
-  registros[registroIndex] = reg;
-  registroIndex = (registroIndex + 1) % MAX_REGISTROS;
-}
+   El hilo principal se ejecuta en paralelo con la tarea sensorTask. Aunque el hilo principal está ocupado manejando las solicitudes del cliente web, el hilo sensorTask sigue ejecutándose cada segundo, manteniendo el sistema actualizado en segundo plano.
 
-void sensorTask(void* pvParameters) {
-  // Guardar valores iniciales
-  sensors.requestTemperatures();
-  tempInicial = sensors.getTempCByIndex(0);
-  gasInicial = analogRead(GAS_SENSOR_PIN);
+4. *Sincronización de Tareas*:
+   FreeRTOS maneja la ejecución de las tareas, permitiendo que tanto el hilo loop() (servidor web) como el hilo sensorTask() (actualización de sensores y dispositivos) se ejecuten en paralelo sin interferir entre sí.
 
-  while (1) {
-    actualizarEstado();
-    actualizarLCD();
-    actualizarRGB();
-    actualizarBuzzer();
-    almacenarRegistro();
+### Resumen de los Hilos en el Código:
 
-    // Imprimir en consola
-    Serial.print("Temp: ");
-    Serial.print(tempC);
-    Serial.print("C, Gas: ");
-    Serial.print(gasValue);
-    Serial.print(", Llama: ");
-    Serial.print(flameDetected ? "SI" : "NO");
-    Serial.print(", Estado: ");
-    Serial.println(razonAlerta);
+- **Hilo principal (loop()):
+  - Maneja el servidor web.
+  - Recibe solicitudes del cliente para encender o apagar dispositivos (LCD, buzzer, RGB).
+  - Sirve los datos actuales y los registros a la interfaz web.
 
-    vTaskDelay(pdMS_TO_TICKS(1000));
-  }
-}
+- **Hilo sensorTask()**:
+  - Lee los valores de los sensores.
+  - Evalúa las condiciones de alerta (temperatura, gas, llama).
+  - Actualiza el LCD, el RGB LED y el buzzer según las alertas.
+  - Almacena los registros de los datos de los sensores.
 
-void setup() {
-  Serial.begin(115200);
-  Wire.begin(21, 22);
-  lcd.init();
-  lcd.backlight();
-  lcd.setCursor(0, 0);
-  lcd.print("Sistema Iniciado");
-  delay(2000);
+Ambos hilos trabajan de manera independiente y se ejecutan de forma concurrente, gracias a FreeRTOS, lo que permite que el servidor web siga funcionando mientras que los sensores y los dispositivos de salida (LCD, RGB, buzzer) se actualicen en tiempo real.
 
-  pinMode(BUZZER_PIN, OUTPUT);
-  pinMode(RGB_RED_PIN, OUTPUT);
-  pinMode(RGB_GREEN_PIN, OUTPUT);
-  pinMode(RGB_BLUE_PIN, OUTPUT);
-  pinMode(FLAME_SENSOR_PIN, INPUT);
+### ¿Cómo gestionan los hilos la ejecución?
 
-  // Apagar buzzer por defecto (HIGH inactiva)
-  digitalWrite(BUZZER_PIN, HIGH);
+- **La tarea sensorTask** tiene una prioridad más baja (1) y se ejecuta continuamente con un intervalo de 1 segundo (gracias a vTaskDelay).
+- **El hilo principal (loop)** se encarga de gestionar la interacción con el usuario a través de la web. A pesar de que loop() no usa vTaskDelay como tal, el servidor web maneja las solicitudes sin bloquear la ejecución del sistema.
 
-  WiFi.begin(ssid, password);
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-  }
-  server.begin();
-  sensors.begin();
+De esta forma, el ESP32 es capaz de realizar múltiples tareas concurrentemente sin que una interfiera en la ejecución de la otra, mejorando el rendimiento y la interactividad del sistema.
 
-  xTaskCreate(sensorTask, "SensorTask", 4096, NULL, 1, NULL);
-}
+### ¿Por qué usar hilos en este código?
 
-void loop() {
-  WiFiClient client = server.available();
-  if (client) {
-    String request = client.readStringUntil('\r');
-    client.flush();
-
-    // Comandos para controlar dispositivos
-    if (request.indexOf("/offLCD") != -1) lcdOn = false;
-    if (request.indexOf("/onLCD") != -1) lcdOn = true;
-    if (request.indexOf("/offBuzzer") != -1) buzzerGlobalOn = false;
-    if (request.indexOf("/onBuzzer") != -1) buzzerGlobalOn = true;
-    if (request.indexOf("/offRGB") != -1) rgbOn = false;
-    if (request.indexOf("/onRGB") != -1) rgbOn = true;
-
-    // Respuesta HTTP con valores actuales y tabla de registros
-    client.print(F("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n"));
-    client.print(F("<!DOCTYPE html><html lang='es'><head>"
-                   "<meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'>"
-                   "<title>ESP32 Sensor Data</title>"
-                   "<style>"
-                   "*{margin:0;padding:0;box-sizing:border-box;}"
-                   "body{font-family:'Segoe UI',Arial,sans-serif;height:100vh;width:100%;"
-                   "background:linear-gradient(to bottom,#f8ffe8 0%,#e3f5ab 33%,#b7df2d 100%);color:white;text-align:center;}"
-                   ".info-container{margin-top:20px;background:rgba(0,0,0,0.093);color:white;display:flex;"
-                   "width:fit-content;flex-direction:column;justify-self:center;padding:10px;border-radius:10px;"
-                   "text-shadow:1px 1px 1px rgba(0,0,0,0.192);}"
-                   ".info-container h3{font-size:1.5em;margin:1px;}"
-                   ".btn-container{display:flex;justify-content:center;margin-top:8px;}"
-                   "h1{color:black;font-weight:800;}"
-                   "h2{margin-top:20px;color:white;font-weight:800;text-shadow:1px 1px 1px rgba(0,0,0,0.274);}"
-                   "p{font-size:1.2em;}"
-                   ".elementOn{background:linear-gradient(to bottom,#b7deed 0%,#71ceef 50%,#21b4e2 51%,#b7deed 100%);border-radius:8px 0 0 8px;}"
-                   ".elementOff{background:linear-gradient(to bottom,#f3c5bd 0%,#e86c57 50%,#ea2803 51%,#ff6600 75%,#c72200 100%);border-radius:0 8px 8px 0;}"
-                   ".btn{flex:1;max-width:180px;border:none;padding:10px 20px;color:white;font-size:1em;cursor:pointer;transition:all 200ms;"
-                   "text-shadow:1px 1px 1px rgba(0,0,0,0.692);}"
-                   ".btn:hover{filter:brightness(1.1);} .btn:active{filter:brightness(0.9);}"
-                   "table{margin:20px auto;border-collapse:collapse;width:80%;max-width:600px;background:rgba(255,255,255,0.1);border-radius:10px;overflow:hidden;}"
-                   "th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,0.275);text-shadow:1px 1px 1px rgba(0,0,0,0.338);}"
-                   "th{background:linear-gradient(to bottom,#a9db80 0%,#96c56f 100%);color:white;text-shadow:1px 1px 1px rgba(0,0,0,0.692);}"
-                   "</style></head><body>"));
-
-    client.print(F("<h1>ESP32 Sensor Data</h1>"
-                   "<article class='info-container'>"
-                   "<h3>Datos Actuales</h3>"));
-    client.print(F("<p><b>Temperatura:</b> "));
-    client.print(tempC);
-    client.print(F(" C°</p>"));
-    client.print(F("<p><b>Gas:</b> "));
-    client.print(gasValue);
-    client.print(F("</p>"));
-    client.print(F("<p><b>Llama:</b> "));
-    client.print(flameDetected ? "SI" : "NO");
-    client.print(F("</p>"));
-    client.print(F("<p><b>Estado: "));
-    client.print(razonAlerta);
-    client.print(F("</b></p></article>"));
-
-    client.print(F("<div class='btn-container'>"
-                   "<a href='/onLCD'><button class='elementOn btn'>Encender LCD</button></a>"
-                   "<a href='/offLCD'><button class='btn elementOff'>Apagar LCD</button></a></div>"));
-
-    client.print(F("<div class='btn-container'>"
-                   "<a href='/onBuzzer'><button class='elementOn btn'>Encender Buzzer</button></a>"
-                   "<a href='/offBuzzer'><button class='btn elementOff'>Apagar Buzzer</button></a></div>"));
-
-    client.print(F("<div class='btn-container'>"
-                   "<a href='/onRGB'><button class='elementOn btn'>Encender RGB</button></a>"
-                   "<a href='/offRGB'><button class='btn elementOff'>Apagar RGB</button></a></div>"));
-
-    client.print(F("<h2>Últimos Registros</h2><table><tr><th>Registro</th></tr>"));
-    for (int i = 0; i < MAX_REGISTROS; i++) {
-      int idx = (registroIndex - 1 - i + MAX_REGISTROS) % MAX_REGISTROS;
-      if (registros[idx] != "") {
-        client.print(F("<tr><td>"));
-        client.print(registros[idx]);
-        client.print(F("</td></tr>"));
-      }
-    }
-    client.print(F("</table></body></html>"));
-    client.print("<meta http-equiv='refresh' content='1'>");
-    client.stop();
-  }
-  delay(1000);
-}
-`
+El uso de hilos permite que el sistema esté constantemente monitoreando los sensores y actualizando el estado sin bloquear la interacción con el usuario a través de la web. Además, permite manejar varias tareas al mismo tiempo, como la actualización de sensores y la gestión de la interfaz web, sin interferencias.
