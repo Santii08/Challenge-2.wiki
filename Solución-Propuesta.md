@@ -55,7 +55,7 @@ Durante el desarrollo del sistema, se presentaron dificultades relacionadas con 
 > * IEC 61131-2: Estándar para dispositivos de automatización industrial, aplicable a sensores y actuadores.
 
 * Estándares de Comunicación y Datos:
-> * I2C: Protocolo de comunicación entre sensores y el microcontrolador.
+> * I2C: Protocolo de comunicación entre sensores y el microcontrolador.  [3, 8]
 > * UART (RS-232/RS-485): Si se utiliza comunicación en serie para depuración o intercambio de datos con otros dispositivos.
 > * SPI (Serial Peripheral Interface): Aplicado si se requiere comunicación de alta velocidad con ciertos módulos.
 
